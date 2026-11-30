@@ -1,4 +1,11 @@
-import type { PiWebPlugin, QualifiedContributionId, ThemeContribution, ThemeTokens } from "@gang-of-beads/pi-web-plugin-api/plugin-api";
+import type {
+  PiWebPlugin,
+  QualifiedContributionId,
+  ThemeContribution,
+  ThemePairContribution,
+  ThemeTokens,
+} from "@gang-of-beads/pi-web-plugin-api/plugin-api";
+import { parseCustomThemes } from "./custom-themes.js";
 import { PRO_DARK_TOKENS, PRO_LIGHT_TOKENS } from "./proThemes";
 
 const classicTokens = {
@@ -505,12 +512,8 @@ const materialReplacements: ReplacedTheme[] = [
   { id: "material-light", name: "Material Light", description: "M3-flavoured light on the porcelain canvas.", order: 100, colorScheme: "light", tokens: { ...materialShape, ...withSurfaceLadder(materialLightTokens) }, replacedBy: "core:material-light" },
 ];
 
-const themePackPlugin: PiWebPlugin = {
-  apiVersion: 2,
-  name: "PI WEB Themes",
-  activate: () => ({
-    contributions: {
-      themes: [
+/** The themes this package ships, by id: merge base and token vocabulary for custom ones. */
+const builtinThemes: (ThemeContribution | ReplacedTheme)[] = [
         {
           id: "pi-web-dark",
           name: "PI WEB Dark",
@@ -578,8 +581,10 @@ const themePackPlugin: PiWebPlugin = {
         ...materialReplacements,
         { id: "pro-dark", name: "Pro", description: "The former native flat mono appearance.", order: 110, colorScheme: "dark", tokens: PRO_DARK_TOKENS },
         { id: "pro-light", name: "Pro Light", description: "The former native appearance on paper.", order: 120, colorScheme: "light", tokens: PRO_LIGHT_TOKENS },
-      ],
-      themePairs: [
+];
+
+/** Light/dark halves that follow the system preference. */
+const themePairs: ThemePairContribution[] = [
         {
           id: "pi-web",
           name: "PI WEB",
@@ -605,9 +610,43 @@ const themePackPlugin: PiWebPlugin = {
           dark: "material-dark",
         },
         { id: "pro", name: "Pro", description: "Follow the system light/dark preference with the Pro palette.", order: 40, light: "pro-light", dark: "pro-dark" },
-      ],
-    },
-  }),
+];
+
+const themePackPlugin: PiWebPlugin = {
+  apiVersion: 2,
+  name: "PI WEB Themes",
+  activate: (context) => {
+    // `plugins.themes.settings.themes` in pi-web.json; validated per theme, so one bad entry
+    // costs its neighbours nothing.
+    const custom = parseCustomThemes(
+      context.settings?.["themes"],
+      new Map(builtinThemes.map((theme) => [theme.id, theme as ThemeContribution])),
+    );
+    return {
+      contributions: {
+        themes: [...builtinThemes, ...custom.themes],
+        themePairs,
+        settingsSections: [
+          {
+            id: "custom-themes",
+            title: "Custom themes",
+            order: 90,
+            render: () => context.html`
+              <p>
+                ${custom.themes.length === 0
+                  ? "No custom themes. Declare them in the plugin settings as `themes`."
+                  : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
+              </p>
+              ${custom.problems.length === 0
+                ? ""
+                : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
+              <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
+            `,
+          },
+        ],
+      },
+    };
+  },
 };
 
 export default themePackPlugin;

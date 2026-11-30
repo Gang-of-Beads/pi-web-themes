@@ -1,3 +1,81 @@
+// custom-themes.ts
+var CUSTOM_THEME_PREFIX = "custom:";
+var MAX_CUSTOM_THEMES = 24;
+var ID = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/u;
+var TOKEN = /^--pi-[a-z0-9-]+$/u;
+var COLOR = /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|rgba|hsl|hsla)\([0-9a-z%.,\s/+-]+\)|var\(--pi-[a-z0-9-]+\))$/iu;
+function parseCustomThemes(value, builtin) {
+  const problems = [];
+  const themes = [];
+  if (value === void 0) return { themes, problems, dropped: 0 };
+  if (!Array.isArray(value)) {
+    return { themes, problems: ["`themes` must be an array of theme objects"], dropped: 0 };
+  }
+  const seen = /* @__PURE__ */ new Set();
+  let dropped = 0;
+  value.forEach((raw, index) => {
+    const where = `themes[${String(index)}]`;
+    const parsed = parseOne(raw, builtin, seen, where);
+    if (typeof parsed === "string") {
+      problems.push(`${where}: ${parsed}`);
+      return;
+    }
+    if (themes.length >= MAX_CUSTOM_THEMES) {
+      dropped += 1;
+      return;
+    }
+    themes.push(parsed);
+  });
+  if (dropped > 0) problems.push(`${String(dropped)} more theme(s) than the limit of ${String(MAX_CUSTOM_THEMES)} were ignored`);
+  return { themes, problems, dropped };
+}
+function parseOne(raw, builtin, seen, where) {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return "not an object";
+  const input = raw;
+  const id = input.id;
+  if (typeof id !== "string" || !ID.test(id)) return "`id` must be lowercase letters, digits and hyphens (max 40)";
+  if (seen.has(id)) return `duplicate id "${id}"`;
+  if (builtin.has(`${CUSTOM_THEME_PREFIX}${id}`)) return `duplicate id "${id}"`;
+  const name = input.name;
+  if (typeof name !== "string" || name.trim() === "" || name.length > 60) return "`name` must be 1-60 characters";
+  const colorScheme = input.colorScheme;
+  if (colorScheme !== "dark" && colorScheme !== "light") return '`colorScheme` must be "dark" or "light"';
+  const baseId = input.base === void 0 ? `pi-web-${colorScheme}` : input.base;
+  if (typeof baseId !== "string") return "`base` must be a built-in theme id";
+  const base = builtin.get(baseId);
+  if (base === void 0) return `\`base\` "${baseId}" is not a built-in theme`;
+  let description;
+  if (input.description !== void 0) {
+    if (typeof input.description !== "string" || input.description.length > 120) return "`description` must be at most 120 characters";
+    description = input.description;
+  }
+  const tokens = { ...base.tokens };
+  if (input.tokens !== void 0) {
+    if (typeof input.tokens !== "object" || input.tokens === null || Array.isArray(input.tokens))
+      return "`tokens` must be an object of CSS custom properties";
+    for (const [token, color] of Object.entries(input.tokens)) {
+      if (!TOKEN.test(token)) return `"${token}" is not a --pi-* token`;
+      if (!(token in base.tokens)) return `"${token}" is not a token of base "${baseId}"`;
+      if (typeof color !== "string" || color.length > 60 || !COLOR.test(color.trim()))
+        return `"${token}" is not a CSS colour`;
+      tokens[token] = color.trim();
+    }
+  }
+  seen.add(id);
+  const id_ = `${CUSTOM_THEME_PREFIX}${id}`;
+  const order = 1e3 + seen.size;
+  const theme = {
+    id: id_,
+    name: name.trim(),
+    colorScheme,
+    order,
+    tokens
+  };
+  if (description !== void 0) theme.description = description;
+  void where;
+  return theme;
+}
+
 // proThemes.ts
 var PRO_DARK_TOKENS = {
   "--pi-bg": "#131519",
@@ -533,109 +611,131 @@ var materialReplacements = [
   { id: "material-dark", name: "Material Dark", description: "M3-flavoured dark: tonal surfaces carry the layers.", order: 90, colorScheme: "dark", tokens: { ...materialShape, ...withSurfaceLadder(materialDarkTokens) }, replacedBy: "core:material-dark" },
   { id: "material-light", name: "Material Light", description: "M3-flavoured light on the porcelain canvas.", order: 100, colorScheme: "light", tokens: { ...materialShape, ...withSurfaceLadder(materialLightTokens) }, replacedBy: "core:material-light" }
 ];
+var builtinThemes = [
+  {
+    id: "pi-web-dark",
+    name: "PI WEB Dark",
+    description: "Dark PI WEB palette.",
+    order: 10,
+    colorScheme: "dark",
+    tokens: withSurfaceLadder(piWebDarkTokens)
+  },
+  {
+    id: "pi-web-light",
+    name: "PI WEB Light",
+    description: "Light PI WEB palette.",
+    order: 20,
+    colorScheme: "light",
+    tokens: withSurfaceLadder(piWebLightTokens)
+  },
+  {
+    id: "classic",
+    name: "PI WEB Classic",
+    description: "The original PI WEB dark palette.",
+    order: 30,
+    colorScheme: "dark",
+    tokens: withSurfaceLadder(classicTokens)
+  },
+  {
+    id: "high-contrast",
+    name: "High Contrast",
+    description: "Near-black behind near-white, for bright rooms and tired eyes.",
+    order: 40,
+    colorScheme: "dark",
+    tokens: withSurfaceLadder(highContrastTokens)
+  },
+  {
+    id: "night",
+    name: "Night",
+    description: "Warm and dim, with an amber accent instead of blue light.",
+    order: 50,
+    colorScheme: "dark",
+    tokens: withSurfaceLadder(nightTokens)
+  },
+  {
+    id: "paper",
+    name: "Paper",
+    description: "Untinted ink on paper, for daylight and for screenshots.",
+    order: 60,
+    colorScheme: "light",
+    tokens: withSurfaceLadder(paperTokens)
+  },
+  {
+    id: "clay-soft",
+    name: "Clay",
+    description: "Warm ink and clay, after Anthropic's published palette.",
+    order: 70,
+    colorScheme: "dark",
+    tokens: withSurfaceLadder(claySoftTokens)
+  },
+  {
+    id: "clay-paper",
+    name: "Clay Paper",
+    description: "The same clay palette on its warm paper canvas.",
+    order: 80,
+    colorScheme: "light",
+    tokens: withSurfaceLadder(clayPaperTokens)
+  },
+  ...materialReplacements,
+  { id: "pro-dark", name: "Pro", description: "The former native flat mono appearance.", order: 110, colorScheme: "dark", tokens: PRO_DARK_TOKENS },
+  { id: "pro-light", name: "Pro Light", description: "The former native appearance on paper.", order: 120, colorScheme: "light", tokens: PRO_LIGHT_TOKENS }
+];
+var themePairs = [
+  {
+    id: "pi-web",
+    name: "PI WEB",
+    description: "Follow the system light/dark preference with PI WEB themes.",
+    order: 10,
+    light: "pi-web-light",
+    dark: "pi-web-dark"
+  },
+  {
+    id: "clay",
+    name: "Clay",
+    description: "Follow the system light/dark preference with the clay palette.",
+    order: 20,
+    light: "clay-paper",
+    dark: "clay-soft"
+  },
+  {
+    id: "material",
+    name: "Material",
+    description: "Follow the system light/dark preference with the Material palette.",
+    order: 30,
+    light: "material-light",
+    dark: "material-dark"
+  },
+  { id: "pro", name: "Pro", description: "Follow the system light/dark preference with the Pro palette.", order: 40, light: "pro-light", dark: "pro-dark" }
+];
 var themePackPlugin = {
   apiVersion: 2,
   name: "PI WEB Themes",
-  activate: () => ({
-    contributions: {
-      themes: [
-        {
-          id: "pi-web-dark",
-          name: "PI WEB Dark",
-          description: "Dark PI WEB palette.",
-          order: 10,
-          colorScheme: "dark",
-          tokens: withSurfaceLadder(piWebDarkTokens)
-        },
-        {
-          id: "pi-web-light",
-          name: "PI WEB Light",
-          description: "Light PI WEB palette.",
-          order: 20,
-          colorScheme: "light",
-          tokens: withSurfaceLadder(piWebLightTokens)
-        },
-        {
-          id: "classic",
-          name: "PI WEB Classic",
-          description: "The original PI WEB dark palette.",
-          order: 30,
-          colorScheme: "dark",
-          tokens: withSurfaceLadder(classicTokens)
-        },
-        {
-          id: "high-contrast",
-          name: "High Contrast",
-          description: "Near-black behind near-white, for bright rooms and tired eyes.",
-          order: 40,
-          colorScheme: "dark",
-          tokens: withSurfaceLadder(highContrastTokens)
-        },
-        {
-          id: "night",
-          name: "Night",
-          description: "Warm and dim, with an amber accent instead of blue light.",
-          order: 50,
-          colorScheme: "dark",
-          tokens: withSurfaceLadder(nightTokens)
-        },
-        {
-          id: "paper",
-          name: "Paper",
-          description: "Untinted ink on paper, for daylight and for screenshots.",
-          order: 60,
-          colorScheme: "light",
-          tokens: withSurfaceLadder(paperTokens)
-        },
-        {
-          id: "clay-soft",
-          name: "Clay",
-          description: "Warm ink and clay, after Anthropic's published palette.",
-          order: 70,
-          colorScheme: "dark",
-          tokens: withSurfaceLadder(claySoftTokens)
-        },
-        {
-          id: "clay-paper",
-          name: "Clay Paper",
-          description: "The same clay palette on its warm paper canvas.",
-          order: 80,
-          colorScheme: "light",
-          tokens: withSurfaceLadder(clayPaperTokens)
-        },
-        ...materialReplacements,
-        { id: "pro-dark", name: "Pro", description: "The former native flat mono appearance.", order: 110, colorScheme: "dark", tokens: PRO_DARK_TOKENS },
-        { id: "pro-light", name: "Pro Light", description: "The former native appearance on paper.", order: 120, colorScheme: "light", tokens: PRO_LIGHT_TOKENS }
-      ],
-      themePairs: [
-        {
-          id: "pi-web",
-          name: "PI WEB",
-          description: "Follow the system light/dark preference with PI WEB themes.",
-          order: 10,
-          light: "pi-web-light",
-          dark: "pi-web-dark"
-        },
-        {
-          id: "clay",
-          name: "Clay",
-          description: "Follow the system light/dark preference with the clay palette.",
-          order: 20,
-          light: "clay-paper",
-          dark: "clay-soft"
-        },
-        {
-          id: "material",
-          name: "Material",
-          description: "Follow the system light/dark preference with the Material palette.",
-          order: 30,
-          light: "material-light",
-          dark: "material-dark"
-        },
-        { id: "pro", name: "Pro", description: "Follow the system light/dark preference with the Pro palette.", order: 40, light: "pro-light", dark: "pro-dark" }
-      ]
-    }
-  })
+  activate: (context) => {
+    const custom = parseCustomThemes(
+      context.settings?.["themes"],
+      new Map(builtinThemes.map((theme) => [theme.id, theme]))
+    );
+    return {
+      contributions: {
+        themes: [...builtinThemes, ...custom.themes],
+        themePairs,
+        settingsSections: [
+          {
+            id: "custom-themes",
+            title: "Custom themes",
+            order: 90,
+            render: () => context.html`
+              <p>
+                ${custom.themes.length === 0 ? "No custom themes. Declare them in the plugin settings as `themes`." : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
+              </p>
+              ${custom.problems.length === 0 ? "" : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
+              <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
+            `
+          }
+        ]
+      }
+    };
+  }
 };
 var pi_web_plugin_default = themePackPlugin;
 export {

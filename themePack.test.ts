@@ -37,3 +37,36 @@ describe("the bundled theme pack", () => {
     ]);
   });
 });
+
+describe("custom themes in settings", () => {
+  const activate = (settings?: Record<string, unknown>) =>
+    themePackPlugin.activate({ apiVersion: 2, pluginId: "themes", runtimePluginId: "themes", html, svg, settings }).contributions;
+
+  const sectionText = (settings?: Record<string, unknown>): string => {
+    const section = (activate(settings).settingsSections ?? [])[0];
+    const rendered = section.render({} as never) as unknown as { strings: string[]; values: unknown[] };
+    // The tag leaves interpolations out of `strings`; a nested template result renders to its own strings.
+    const flat = rendered.values.map((value) => (typeof value === "string" ? value : JSON.stringify(value))).join(" ");
+    return `${rendered.strings.join(" ")} ${flat}`.replace(/\s+/gu, " ");
+  };
+
+  it("adds nothing and says so when unconfigured", () => {
+    const contributions = activate();
+    expect((contributions.themes ?? []).map((theme) => theme.id)).not.toContain("custom:");
+    expect(sectionText()).toMatch(/No custom themes/u);
+  });
+
+  it("applies a valid theme and reports a rejected one", () => {
+    const settings = {
+      themes: [
+        { id: "moss", name: "Moss", colorScheme: "dark", tokens: { "--pi-bg": "#101a12" } },
+        { id: "Bad Id", name: "Broken", colorScheme: "dark" },
+      ],
+    };
+    const contributions = activate(settings);
+    expect((contributions.themes ?? []).at(-1)?.id).toBe("custom:moss");
+    const text = sectionText(settings);
+    expect(text).toContain("1 custom theme(s) applied: Moss");
+    expect(text).toContain("themes[1]:");
+  });
+});

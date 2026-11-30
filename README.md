@@ -15,6 +15,34 @@ Pro is the flat mono look PI WEB used to ship as its built-in appearance. On PI 
 
 Every theme sets the same tokens as PI WEB's own themes, so text, borders, status colours and the label colour on accent fills keep their contrast. `contrast.test.ts` checks it.
 
+## Custom themes
+
+Your own themes live in PI WEB's settings, not in this package. Add them to `pi-web.json` under the plugin, give a built-in theme as `base`, and override only what you want changed:
+
+```json
+{
+  "plugins": {
+    "themes": {
+      "settings": {
+        "themes": [
+          {
+            "id": "moss",
+            "name": "Moss",
+            "colorScheme": "dark",
+            "base": "pi-web-dark",
+            "tokens": { "--pi-bg": "#101a12", "--pi-accent": "#7fd48a" }
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+`base` defaults to `pi-web-<colorScheme>`. Reload the page after editing: contributions are fixed per page load. **Settings → Themes → Custom themes** lists what was applied and why anything was skipped — a bad theme is reported and dropped, its neighbours stay.
+
+Rules, all enforced entry by entry: `id` is lowercase letters, digits and hyphens (max 40, namespaced `custom:<id>`), `name` is 1-60 characters, `colorScheme` is `dark` or `light`, `base` is a theme this package ships, and each token is a `--pi-*` token that its base already defines, with a CSS colour for a value. At most 24 custom themes are used.
+
 ## Install
 
 ```sh
