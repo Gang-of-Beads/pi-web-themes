@@ -1,4 +1,5 @@
-import type { PiWebPlugin, ThemeTokens } from "@gang-of-beads/pi-web-plugin-api/plugin-api";
+import type { PiWebPlugin, ThemeContribution, ThemePairContribution, ThemeTokens } from "@gang-of-beads/pi-web-plugin-api/plugin-api";
+import { parseCustomThemes } from "./custom-themes.js";
 
 const classicTokens = {
   "--pi-bg": "#0d1117",
@@ -497,12 +498,8 @@ const materialLightTokens = {
 } satisfies ThemeTokens;
 
 
-const themePackPlugin: PiWebPlugin = {
-  apiVersion: 2,
-  name: "PI WEB Themes",
-  activate: () => ({
-    contributions: {
-      themes: [
+/** The themes this package ships, by id: merge base and token vocabulary for custom ones. */
+const builtinThemes: ThemeContribution[] = [
         {
           id: "pi-web-dark",
           name: "PI WEB Dark",
@@ -583,8 +580,10 @@ const themePackPlugin: PiWebPlugin = {
           colorScheme: "light",
           tokens: { ...materialShape, ...withSurfaceLadder(materialLightTokens) },
         },
-      ],
-      themePairs: [
+];
+
+/** Light/dark halves that follow the system preference. */
+const themePairs: ThemePairContribution[] = [
         {
           id: "pi-web",
           name: "PI WEB",
@@ -609,9 +608,40 @@ const themePackPlugin: PiWebPlugin = {
           light: "material-light",
           dark: "material-dark",
         },
-      ],
-    },
-  }),
+];
+
+const themePackPlugin: PiWebPlugin = {
+  apiVersion: 2,
+  name: "PI WEB Themes",
+  activate: (context) => {
+    // `plugins.themes.settings.themes` in pi-web.json; validated per theme, so one bad entry
+    // costs its neighbours nothing.
+    const custom = parseCustomThemes(context.settings?.["themes"], new Map(builtinThemes.map((theme) => [theme.id, theme])));
+    return {
+      contributions: {
+        themes: [...builtinThemes, ...custom.themes],
+        themePairs,
+        settingsSections: [
+          {
+            id: "custom-themes",
+            title: "Custom themes",
+            order: 90,
+            render: () => context.html`
+              <p>
+                ${custom.themes.length === 0
+                  ? "No custom themes. Add them under Settings → Themes → settings."
+                  : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
+              </p>
+              ${custom.problems.length === 0
+                ? ""
+                : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
+              <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
+            `,
+          },
+        ],
+      },
+    };
+  },
 };
 
 export default themePackPlugin;

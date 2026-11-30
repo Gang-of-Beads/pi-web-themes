@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Custom themes declared in settings: `plugins.themes.settings.themes` takes `{ id, name, colorScheme, base, tokens }` entries, merges each over a built-in base and contributes the result. `id`, `name`, `colorScheme`, `base` and every token are validated entry by entry; a bad theme is reported and dropped instead of half-applied, and at most 24 are used.
+- A **Custom themes** section in Settings says what was applied and why anything was skipped, so a typo does not need devtools.
+- Contributions are fixed per page load, so editing settings takes a reload; the section says so.
+
 ## 0.1.0
 
 - First release. The theme pack moves out of PI WEB's bundled plugins into this package, which PI WEB 2.202609.0 or later loads through the plugin contract; the plugin id stays `themes`.
