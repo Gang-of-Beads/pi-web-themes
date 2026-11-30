@@ -39,9 +39,9 @@ Your own themes live in PI WEB's settings, not in this package. Add them to `pi-
 }
 ```
 
-`base` defaults to `pi-web-<colorScheme>`. Reload the page after editing: contributions are fixed per page load. **Settings → Themes → Custom themes** lists what was applied and why anything was skipped — a bad theme is reported and dropped, its neighbours stay.
+`base` defaults to `pi-web-<colorScheme>`. Reload the page after editing: contributions are fixed per page load. **Settings → Custom themes** lists what was applied and why anything was skipped — a bad theme is reported and dropped, its neighbours stay.
 
-Rules, all enforced entry by entry: `id` is lowercase letters, digits and hyphens (max 40, namespaced `custom:<id>`), `name` is 1-60 characters, `colorScheme` is `dark` or `light`, `base` is a theme this package ships, and each token is a `--pi-*` token that its base already defines, with a CSS colour for a value. At most 24 custom themes are used.
+Rules, all enforced entry by entry: `id` is lowercase letters, digits and hyphens (max 40, namespaced `custom-<id>`), `name` is 1-60 characters, `colorScheme` is `dark` or `light`, `base` is a theme this package ships, and each token is a `--pi-*` token that its base already defines, with a CSS colour for a value. At most 24 custom themes are used.
 
 ## Install
 

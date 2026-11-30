@@ -12,8 +12,13 @@ import type { ThemeContribution, ThemeTokens } from "@gang-of-beads/pi-web-plugi
  * the themes around it.
  */
 
-/** Ids are namespaced so a custom theme can never shadow a built-in one. */
-export const CUSTOM_THEME_PREFIX = "custom:";
+/**
+ * Ids are namespaced so a custom theme can never shadow a built-in one.
+ *
+ * A hyphen, not a colon: a local contribution id is `^[a-z][a-z0-9.-]*$`, and one
+ * invalid id refuses the whole plugin activation, not just that theme.
+ */
+export const CUSTOM_THEME_PREFIX = "custom-";
 
 /** Each theme is a full palette in the appearance menu; more than this is a wall. */
 export const MAX_CUSTOM_THEMES = 24;

@@ -52,7 +52,7 @@ describe("custom themes in settings", () => {
 
   it("adds nothing and says so when unconfigured", () => {
     const contributions = activate();
-    expect((contributions.themes ?? []).map((theme) => theme.id)).not.toContain("custom:");
+    expect((contributions.themes ?? []).map((theme) => theme.id)).not.toContain("custom-");
     expect(sectionText()).toMatch(/No custom themes/u);
   });
 
@@ -64,7 +64,7 @@ describe("custom themes in settings", () => {
       ],
     };
     const contributions = activate(settings);
-    expect((contributions.themes ?? []).at(-1)?.id).toBe("custom:moss");
+    expect((contributions.themes ?? []).at(-1)?.id).toBe("custom-moss");
     const text = sectionText(settings);
     expect(text).toContain("1 custom theme(s) applied: Moss");
     expect(text).toContain("themes[1]:");
