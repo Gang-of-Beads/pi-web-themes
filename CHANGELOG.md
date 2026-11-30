@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Fix the custom theme id: a local contribution id may not contain `:`, so `custom:<id>` failed the host's check and took the whole plugin down with it (no themes at all, and no error the user could see). Custom ids are now `custom-<id>`; a test pins every produced id against the host's local-id pattern.
+- The Custom themes section is its own entry under Settings, not a subsection of PI WEB plugins.
+
 ## 0.2.0
 
 - Custom themes declared in settings: `plugins.themes.settings.themes` takes `{ id, name, colorScheme, base, tokens }` entries, merges each over a built-in base and contributes the result. `id`, `name`, `colorScheme`, `base` and every token are validated entry by entry; a bad theme is reported and dropped instead of half-applied, and at most 24 are used.

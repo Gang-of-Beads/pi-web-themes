@@ -1,5 +1,5 @@
 // custom-themes.ts
-var CUSTOM_THEME_PREFIX = "custom:";
+var CUSTOM_THEME_PREFIX = "custom-";
 var MAX_CUSTOM_THEMES = 24;
 var ID = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/u;
 var TOKEN = /^--pi-[a-z0-9-]+$/u;

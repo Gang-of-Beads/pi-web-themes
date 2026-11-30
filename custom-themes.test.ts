@@ -20,7 +20,7 @@ describe("custom themes from settings", () => {
     const result = parse([{ id: "moss", name: "Moss", colorScheme: "dark", tokens: { "--pi-bg": "#101a12" } }]);
     expect(result.problems).toEqual([]);
     expect(result.themes).toHaveLength(1);
-    expect(result.themes[0]).toMatchObject({ id: "custom:moss", name: "Moss", colorScheme: "dark" });
+    expect(result.themes[0]).toMatchObject({ id: "custom-moss", name: "Moss", colorScheme: "dark" });
     expect(result.themes[0].tokens).toMatchObject({ "--pi-bg": "#101a12", "--pi-text": "#ffffff", "--pi-accent": "#58a6ff" });
   });
 
@@ -46,7 +46,7 @@ describe("custom themes from settings", () => {
       { id: "bad-shape", name: "Shape", colorScheme: "dark", tokens: ["--pi-bg"] },
       "not an object",
     ]);
-    expect(result.themes.map((theme) => theme.id)).toEqual(["custom:good"]);
+    expect(result.themes.map((theme) => theme.id)).toEqual(["custom-good"]);
     expect(result.problems).toHaveLength(10);
     expect(result.problems[0]).toMatch(/lowercase/u);
     expect(result.problems[1]).toMatch(/duplicate/u);
@@ -54,6 +54,16 @@ describe("custom themes from settings", () => {
     expect(result.problems[6]).toMatch(/not a token of base/u);
     expect(result.problems[7]).toMatch(/not a CSS colour/u);
     expect(result.problems[8]).toMatch(/must be an object/u);
+  });
+
+  it("gives every theme an id the host accepts as a local contribution id", () => {
+    const result = parse([
+      { id: "moss", name: "Moss", colorScheme: "dark" },
+      { id: "a", name: "Short", colorScheme: "light" },
+      { id: "very-long-name-with-many-parts-0123456", name: "Long", colorScheme: "dark" },
+    ]);
+    expect(result.problems).toEqual([]);
+    for (const theme of result.themes) expect(theme.id).toMatch(/^[a-z][a-z0-9.-]*$/u);
   });
 
   it("rejects a non-array value without losing the pack", () => {
