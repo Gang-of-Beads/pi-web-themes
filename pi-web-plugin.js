@@ -180,6 +180,101 @@ var PRO_LIGHT_TOKENS = {
   "--pi-radius-xl": "4px"
 };
 
+// themesPage.ts
+var MEMBERS = ["read", "chooseTheme", "followSystem", "onDidChange"];
+function pageAppearanceOf(context) {
+  const appearance = Reflect.get(context, "appearance");
+  if (typeof appearance !== "object" || appearance === null) return void 0;
+  return MEMBERS.every((member) => typeof Reflect.get(appearance, member) === "function") ? appearance : void 0;
+}
+function pagePresents(context, kind) {
+  const presents = Reflect.get(context, "presents");
+  return typeof presents !== "function" || presents.call(context, kind) !== false;
+}
+var SAMPLE_TOKENS = ["--pi-bg", "--pi-surface", "--pi-border", "--pi-text", "--pi-muted", "--pi-accent"];
+function cardLine(theme, chosen, inUse) {
+  const scheme = theme.colorScheme === "light" ? "Light" : "Dark";
+  if (chosen && inUse) return `${scheme} \xB7 chosen`;
+  if (chosen) return `${scheme} \xB7 chosen, but following your system`;
+  return inUse ? `${scheme} \xB7 in use` : scheme;
+}
+function followLine(snapshot) {
+  if (!snapshot.followsSystem) return "Switches between the light and dark themes of the pair you chose.";
+  const chosen = snapshot.themes.find((theme) => theme.id === snapshot.chosenThemeId);
+  if (chosen === void 0 || chosen.partnerThemeId === void 0) return "On, but the chosen theme has no light and dark pair, so it stays as it is.";
+  const partner = snapshot.themes.find((theme) => theme.id === chosen.partnerThemeId);
+  return partner === void 0 ? "On. The chosen theme's partner is not loaded, so it stays as it is." : `On: ${chosen.name} and ${partner.name} follow the system's light and dark.`;
+}
+function themesPageModel(snapshot) {
+  const cards = snapshot.themes.map((theme) => {
+    const chosen = theme.id === snapshot.chosenThemeId;
+    const inUse = theme.id === snapshot.appliedThemeId;
+    return {
+      id: theme.id,
+      name: theme.name,
+      line: cardLine(theme, chosen, inUse),
+      description: theme.description,
+      chosen,
+      inUse,
+      sample: SAMPLE_TOKENS.flatMap((token) => {
+        const value = theme.tokens[token];
+        return value === void 0 ? [] : [`${token.replace("--pi-", "--sample-")}: ${value}`];
+      }).join("; ")
+    };
+  });
+  return {
+    cards,
+    followsSystem: snapshot.followsSystem,
+    followLine: followLine(snapshot),
+    sharedLine: snapshot.sharedAcrossBrowsers === true ? "This PI WEB keeps one theme for every browser that opens it: a choice made here is made for all of them." : void 0,
+    missingLine: cards.some((card) => card.chosen) ? void 0 : `The chosen theme (${snapshot.chosenThemeId}) is not loaded, so PI WEB's own look is shown. Choose another, or load its plugin again.`
+  };
+}
+var STYLES = `
+  .pi-themes-page { display: grid; gap: var(--pi-space-6, 20px); box-sizing: border-box; padding: var(--pi-space-5, 16px); color: var(--pi-text); }
+  .pi-themes-page p { margin: 0; overflow-wrap: anywhere; }
+  .pi-themes-page .note { color: var(--pi-muted); font-size: 0.9em; }
+  .pi-themes-page .follow { display: flex; align-items: center; gap: var(--pi-space-4, 12px); box-sizing: border-box; min-height: var(--pi-control-height-comfort, 36px); padding: var(--pi-space-3, 8px) var(--pi-space-4, 12px); border: 1px solid var(--pi-border); border-radius: var(--pi-radius-lg, 10px); background: var(--pi-surface); cursor: pointer; }
+  .pi-themes-page .follow input { flex: 0 0 auto; margin: 0; accent-color: var(--pi-accent); }
+  .pi-themes-page .follow span { display: grid; gap: 2px; min-width: 0; }
+  .pi-themes-page .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--pi-space-4, 12px); }
+  .pi-themes-page .card { display: grid; gap: var(--pi-space-2, 6px); box-sizing: border-box; min-width: 0; padding: var(--pi-space-4, 12px); border: 1px solid var(--pi-border); border-radius: var(--pi-radius-lg, 10px); background: var(--pi-surface); color: var(--pi-text); font: inherit; text-align: left; cursor: pointer; }
+  .pi-themes-page .card:focus-visible { outline: 2px solid var(--pi-accent); outline-offset: 2px; }
+  .pi-themes-page .card[aria-pressed="true"] { border-color: var(--pi-accent); box-shadow: 0 0 0 1px var(--pi-accent) inset; }
+  .pi-themes-page .card .name { font-weight: var(--pi-weight-semibold, 600); overflow-wrap: anywhere; }
+  .pi-themes-page .card .line, .pi-themes-page .card .description { color: var(--pi-muted); font-size: 0.85em; overflow-wrap: anywhere; }
+  .pi-themes-page .sample { display: grid; align-content: center; gap: 6px; box-sizing: border-box; height: 56px; padding: 10px; border: 1px solid var(--sample-border, var(--pi-border)); border-radius: var(--pi-radius-md, 8px); background: var(--sample-bg, var(--pi-bg)); }
+  .pi-themes-page .sample i { display: block; height: 4px; border-radius: 2px; background: var(--sample-text, var(--pi-text)); }
+  .pi-themes-page .sample i:nth-child(1) { width: 70%; }
+  .pi-themes-page .sample i:nth-child(2) { width: 44%; background: var(--sample-muted, var(--pi-muted)); }
+  .pi-themes-page .sample i:nth-child(3) { width: 24%; background: var(--sample-accent, var(--pi-accent)); }
+  @media (hover: hover) { .pi-themes-page .card:hover { border-color: var(--pi-accent); } }
+  @media (pointer: coarse) { .pi-themes-page .follow { min-height: var(--pi-control-height-touch, 44px); } }
+`;
+function renderThemesPage(html, model, actions, custom) {
+  return html`<style>${STYLES}</style>
+    <div class="pi-themes-page">
+      <label class="follow">
+        <input type="checkbox" .checked=${model.followsSystem} @change=${(event) => {
+    if (event.target instanceof HTMLInputElement) actions.follow(event.target.checked);
+  }}>
+        <span><strong>Follow the system</strong><span class="note">${model.followLine}</span></span>
+      </label>
+      ${model.sharedLine === void 0 ? null : html`<p class="note">${model.sharedLine}</p>`}
+      ${model.missingLine === void 0 ? null : html`<p role="status">${model.missingLine}</p>`}
+      <div class="grid">${model.cards.map((card) => html`
+        <button type="button" class="card" aria-pressed=${card.chosen ? "true" : "false"} @click=${() => {
+    actions.choose(card.id);
+  }}>
+          <span class="sample" aria-hidden="true" style=${card.sample}><i></i><i></i><i></i></span>
+          <span class="name">${card.name}</span>
+          <span class="line">${card.line}</span>
+          ${card.description === void 0 ? null : html`<span class="description">${card.description}</span>`}
+        </button>`)}</div>
+      <section><h2 style="margin: 0 0 var(--pi-space-3, 8px); font-size: 1em;">Custom themes</h2>${custom}</section>
+    </div>`;
+}
+
 // pi-web-plugin.ts
 var classicTokens = {
   "--pi-bg": "#0d1117",
@@ -715,7 +810,20 @@ var themePackPlugin = {
       context.settings?.["themes"],
       new Map(builtinThemes.map((theme) => [theme.id, theme]))
     );
+    const customReport = () => context.html`
+      <p>
+        ${custom.themes.length === 0 ? "No custom themes. Declare them in the plugin settings as `themes`." : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
+      </p>
+      ${custom.problems.length === 0 ? "" : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
+      <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
+    `;
+    const appearance = pageAppearanceOf(context);
+    let redrawPage;
+    const stopFollowing = appearance?.onDidChange(() => {
+      redrawPage?.();
+    });
     return {
+      ...stopFollowing === void 0 ? {} : { dispose: stopFollowing },
       contributions: {
         themes: [...builtinThemes, ...custom.themes],
         themePairs,
@@ -724,15 +832,31 @@ var themePackPlugin = {
             id: "custom-themes",
             title: "Custom themes",
             order: 90,
-            render: () => context.html`
-              <p>
-                ${custom.themes.length === 0 ? "No custom themes. Declare them in the plugin settings as `themes`." : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
-              </p>
-              ${custom.problems.length === 0 ? "" : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
-              <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
-            `
+            render: customReport
           }
-        ]
+        ],
+        ...appearance === void 0 ? {} : {
+          globalPanels: [{
+            id: "themes",
+            title: "Themes",
+            scope: "fleet",
+            order: 90,
+            visible: () => !pagePresents(context, "themes"),
+            render: (page) => {
+              redrawPage = () => {
+                page.host.requestRender();
+              };
+              return renderThemesPage(context.html, themesPageModel(appearance.read()), {
+                choose: (themeId) => {
+                  appearance.chooseTheme(themeId);
+                },
+                follow: (follow) => {
+                  appearance.followSystem(follow);
+                }
+              }, customReport());
+            }
+          }]
+        }
       }
     };
   }

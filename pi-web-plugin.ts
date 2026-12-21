@@ -7,6 +7,7 @@ import type {
 } from "@gang-of-beads/pi-web-plugin-api/plugin-api";
 import { parseCustomThemes } from "./custom-themes.js";
 import { PRO_DARK_TOKENS, PRO_LIGHT_TOKENS } from "./proThemes";
+import { pageAppearanceOf, pagePresents, renderThemesPage, themesPageModel } from "./themesPage";
 
 const classicTokens = {
   "--pi-bg": "#0d1117",
@@ -622,7 +623,24 @@ const themePackPlugin: PiWebPlugin = {
       context.settings?.["themes"],
       new Map(builtinThemes.map((theme) => [theme.id, theme as ThemeContribution])),
     );
+    /** What was made of the custom themes in the settings: a section of PI WEB's Settings, and the foot of the pack's own page. */
+    const customReport = () => context.html`
+      <p>
+        ${custom.themes.length === 0
+          ? "No custom themes. Declare them in the plugin settings as `themes`."
+          : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
+      </p>
+      ${custom.problems.length === 0
+        ? ""
+        : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
+      <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
+    `;
+    // The page the pack brings where nothing else offers the choice of theme; see themesPage.ts.
+    const appearance = pageAppearanceOf(context);
+    let redrawPage: (() => void) | undefined;
+    const stopFollowing = appearance?.onDidChange(() => { redrawPage?.(); });
     return {
+      ...(stopFollowing === undefined ? {} : { dispose: stopFollowing }),
       contributions: {
         themes: [...builtinThemes, ...custom.themes],
         themePairs,
@@ -631,19 +649,25 @@ const themePackPlugin: PiWebPlugin = {
             id: "custom-themes",
             title: "Custom themes",
             order: 90,
-            render: () => context.html`
-              <p>
-                ${custom.themes.length === 0
-                  ? "No custom themes. Declare them in the plugin settings as `themes`."
-                  : `${String(custom.themes.length)} custom theme(s) applied: ${custom.themes.map((theme) => theme.name).join(", ")}.`}
-              </p>
-              ${custom.problems.length === 0
-                ? ""
-                : context.html`<ul>${custom.problems.map((problem) => context.html`<li>${problem}</li>`)}</ul>`}
-              <p>Edit <code>plugins.themes.settings.themes</code> in <code>pi-web.json</code>, then reload the page.</p>
-            `,
+            render: customReport,
           },
         ],
+        ...(appearance === undefined ? {} : {
+          globalPanels: [{
+            id: "themes",
+            title: "Themes",
+            scope: "fleet" as const,
+            order: 90,
+            visible: () => !pagePresents(context, "themes"),
+            render: (page: { readonly host: { requestRender(): void } }) => {
+              redrawPage = () => { page.host.requestRender(); };
+              return renderThemesPage(context.html, themesPageModel(appearance.read()), {
+                choose: (themeId) => { appearance.chooseTheme(themeId); },
+                follow: (follow) => { appearance.followSystem(follow); },
+              }, customReport());
+            },
+          }],
+        }),
       },
     };
   },

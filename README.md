@@ -43,6 +43,12 @@ Your own themes live in PI WEB's settings, not in this package. Add them to `pi-
 
 Rules, all enforced entry by entry: `id` is lowercase letters, digits and hyphens (max 40, namespaced `custom-<id>`), `name` is 1-60 characters, `colorScheme` is `dark` or `light`, `base` is a theme this package ships, and each token is a `--pi-*` token that its base already defines, with a CSS colour for a value. At most 24 custom themes are used.
 
+## Under another frontend
+
+PI WEB lets a plugin bring a frontend that draws the whole page in place of PI WEB's own. PI WEB paints your theme under every frontend, but such a page has no **Settings → Appearance** to choose it in. The pack then brings the choice itself, as a page every frontend is handed: **Themes**. It lists every theme on offer (PI WEB's own two and every plugin's) with a sample of its colours, marks the one you chose and the one in use, has **Follow the system** for the light and dark halves of a pair, and ends with the Custom themes report. A choice made there is the same choice PI WEB's own Settings shows: the page asks PI WEB to choose (`context.appearance`) and keeps nothing itself. Where **Same theme on every device** is on, the page says that the choice is made for every browser.
+
+The page is offered only where PI WEB says that nothing presents themes (`context.presents`). Under PI WEB's own frontend, and on a PI WEB from before that, nothing changes.
+
 ## Install
 
 ```sh
