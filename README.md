@@ -43,6 +43,12 @@ Your own themes live in PI WEB's settings, not in this package. Add them to `pi-
 
 Rules, all enforced entry by entry: `id` is lowercase letters, digits and hyphens (max 40, namespaced `custom-<id>`), `name` is 1-60 characters, `colorScheme` is `dark` or `light`, `base` is a theme this package ships, and each token is a `--pi-*` token that its base already defines, with a CSS colour for a value. At most 24 custom themes are used.
 
+## Theme selection in other apps
+
+The official PI WEB app keeps the theme picker in **Settings → Appearance**. In another app, look for **Themes** if the app offers plugin pages but has no theme picker. The page shows colour samples, your selection, the theme currently in use, **Follow the system**, and the Custom themes report.
+
+The plugin offers this page only when its host supplies `context.appearance` and reports `context.presents("themes") === false`. The host applies and stores the choice. A host without these capabilities gets no extra page.
+
 ## Install
 
 ```sh

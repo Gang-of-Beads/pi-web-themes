@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Installing the plugin from a local directory no longer makes Pi try to run that directory as an agent extension.
+
+- Offer a **Themes** page in apps that support plugin pages and theme selection but do not provide their own picker. In the official app, continue using **Settings → Appearance**.
+
 ## 0.2.1
 
 - Fix the custom theme id: a local contribution id may not contain `:`, so `custom:<id>` failed the host's check and took the whole plugin down with it (no themes at all, and no error the user could see). Custom ids are now `custom-<id>`; a test pins every produced id against the host's local-id pattern.
