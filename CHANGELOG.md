@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- A **Themes** page for a page that has no Settings, Appearance: under a frontend from a plugin (PI WEB's frontend runtime), **Go to → Themes** lists every theme on offer with a sample, marks the chosen one and the one in use, has **Follow the system**, and ends with the Custom themes report. It asks PI WEB to choose (`context.appearance`), so the choice is the one PI WEB's own Settings shows, kept in the same place. Under PI WEB's own frontend nothing changes and the page is not offered.
+- Installing the plugin from a local directory no longer makes Pi try to run that directory as an agent extension.
+
+- Offer a **Themes** page in apps that support plugin pages and theme selection but do not provide their own picker. In the official app, continue using **Settings → Appearance**.
 
 ## 0.2.1
 

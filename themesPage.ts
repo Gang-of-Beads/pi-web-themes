@@ -1,15 +1,6 @@
 import type { HtmlTemplateTag } from "@gang-of-beads/pi-web-plugin-api/plugin-api";
 
-/**
- * The Themes page.
- *
- * PI WEB's own frontend offers the choice of theme in Settings, Appearance. A frontend from a
- * plugin draws the page without that Settings, so the pack's themes can be painted there (PI WEB
- * paints the reader's choice under every frontend) but nothing offers the choice, and PI WEB says
- * so (`context.presents("themes")`). The pack then brings the picker itself, as a page every
- * frontend is handed, over the look PI WEB keeps (`context.appearance`): the page only draws and
- * asks; the choice, its storage and the painting stay PI WEB's.
- */
+/** A host without its own picker can offer this page. The host still owns selection, storage and painting. */
 
 /** The look of the page as PI WEB hands it to a plugin (`context.appearance`), declared here until the published plugin API carries it. */
 export interface PageAppearance {
