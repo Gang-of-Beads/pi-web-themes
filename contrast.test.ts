@@ -11,14 +11,14 @@ import themePackPlugin from "./pi-web-plugin.js";
  * 4.5:1; these check each theme's text ramp against both its page background
  * and its raised surface, since a card sits on one and the page on the other.
  *
- * Only the clay pair is policed here. Running the same check across the themes
+ * Only the clay pair and Slate are policed here. Running the same check across the themes
  * that predate it fails in fourteen places - pi-web-dark's accent, pi-web-light's
  * success and warning, and the dimmest text of four themes - and changing
  * colours somebody chose is a product decision, not a test fix. That result is
  * recorded for the owner rather than acted on.
  */
 
-const POLICED_THEME_IDS = new Set(["clay-soft", "clay-paper"]);
+const POLICED_THEME_IDS = new Set(["clay-soft", "clay-paper", "slate"]);
 
 const AA_BODY = 4.5;
 
@@ -128,7 +128,7 @@ describe("theme text contrast", () => {
     }
   });
 
-  it("keeps body text readable on the card and raised stops (policed pair)", () => {
+  it("keeps body text readable on the card and raised stops (policed themes)", () => {
     for (const theme of themes) {
       if (!POLICED_THEME_IDS.has(theme.id)) continue;
       for (const stop of ["--pi-surface-card", "--pi-surface-raised"] as const) {
@@ -140,7 +140,7 @@ describe("theme text contrast", () => {
     }
   });
 
-  it("keeps muted text readable on the derived card (policed pair)", () => {
+  it("keeps muted text readable on the derived card (policed themes)", () => {
     // Recorded for the owner, not asserted: --pi-dim sits below AA on the
     // derived card in pi-web-dark (3.66:1) and clay-soft (3.72:1), and
     // --pi-muted on the derived raised stop drops to 3.94:1 in clay-paper -

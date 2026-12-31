@@ -702,6 +702,47 @@ var materialLightTokens = {
   "--pi-success-bg-overlay": "#e7f4eaee",
   "--pi-terminal-selection": "#d0bcff"
 };
+var slateTokens = {
+  "--pi-bg": "#212734",
+  "--pi-surface": "#2a303c",
+  "--pi-surface-hover": "#353a46",
+  "--pi-terminal-bg": "#212734",
+  "--pi-terminal-text": "#e6e6e6",
+  "--pi-border": "#4b505b",
+  "--pi-border-muted": "#373c47",
+  "--pi-text": "#e6e6e6",
+  "--pi-text-secondary": "#cdcdcd",
+  "--pi-text-bright": "#ffffff",
+  "--pi-muted": "#b4b4b4",
+  "--pi-dim": "#9d9d9d",
+  "--pi-accent": "#6cab71",
+  "--pi-on-accent": "#171b23",
+  "--pi-accent-border": "#527d5c",
+  "--pi-selection-bg": "#233839",
+  "--pi-success": "#6cab71",
+  "--pi-success-border": "#466952",
+  "--pi-success-bg": "#20332d",
+  "--pi-success-surface": "#243931",
+  "--pi-success-ring": "#6cab7155",
+  "--pi-warning": "#e0b96c",
+  "--pi-warning-border": "#807050",
+  "--pi-warning-surface": "#36342e",
+  "--pi-danger": "#e77a74",
+  "--pi-purple": "#7ccbcd",
+  "--pi-purple-border": "#588990",
+  "--pi-purple-surface": "#283b46",
+  "--pi-overlay": "#0008",
+  "--pi-shadow-soft": "#0006",
+  "--pi-shadow": "#0008",
+  "--pi-shadow-strong": "#000b",
+  "--pi-bg-overlay-soft": "#212734dd",
+  "--pi-bg-overlay": "#212734e6",
+  "--pi-success-bg-overlay": "#20332dee",
+  "--pi-terminal-selection": "#3c4b65",
+  "--pi-surface-card": "#2e3440",
+  "--pi-surface-raised": "#3e434e",
+  "--pi-surface-active": "#494e59"
+};
 var materialReplacements = [
   { id: "material-dark", name: "Material Dark", description: "M3-flavoured dark: tonal surfaces carry the layers.", order: 90, colorScheme: "dark", tokens: { ...materialShape, ...withSurfaceLadder(materialDarkTokens) }, replacedBy: "core:material-dark" },
   { id: "material-light", name: "Material Light", description: "M3-flavoured light on the porcelain canvas.", order: 100, colorScheme: "light", tokens: { ...materialShape, ...withSurfaceLadder(materialLightTokens) }, replacedBy: "core:material-light" }
@@ -773,7 +814,8 @@ var builtinThemes = [
   },
   ...materialReplacements,
   { id: "pro-dark", name: "Pro", description: "The former native flat mono appearance.", order: 110, colorScheme: "dark", tokens: PRO_DARK_TOKENS },
-  { id: "pro-light", name: "Pro Light", description: "The former native appearance on paper.", order: 120, colorScheme: "light", tokens: PRO_LIGHT_TOKENS }
+  { id: "pro-light", name: "Pro Light", description: "The former native appearance on paper.", order: 120, colorScheme: "light", tokens: PRO_LIGHT_TOKENS },
+  { id: "slate", name: "Slate", description: "Slate blue-grey with terminal green and cyan.", order: 130, colorScheme: "dark", tokens: withSurfaceLadder(slateTokens) }
 ];
 var themePairs = [
   {
