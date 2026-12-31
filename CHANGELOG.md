@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.3
 
 - Add Slate, a dark theme with slate blue-grey surfaces, terminal green and cyan.
 
