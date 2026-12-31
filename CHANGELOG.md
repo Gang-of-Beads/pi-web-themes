@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add Slate, a dark theme with slate blue-grey surfaces, terminal green and cyan.
+
 ## 0.2.2
 
 - Installing the plugin from a local directory no longer makes Pi try to run that directory as an agent extension.

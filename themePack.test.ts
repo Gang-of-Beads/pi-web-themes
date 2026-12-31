@@ -25,6 +25,7 @@ describe("the bundled theme pack", () => {
       { id: "material-light", colorScheme: "light" },
       { id: "pro-dark", colorScheme: "dark" },
       { id: "pro-light", colorScheme: "light" },
+      { id: "slate", colorScheme: "dark" },
     ]);
   });
 

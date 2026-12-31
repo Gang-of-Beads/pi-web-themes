@@ -82,7 +82,7 @@ describe("where the pack offers the page", () => {
 
   it("still contributes its themes and its settings section everywhere", () => {
     const contributions = activate({ appearance: appearance(), presents: () => false }).contributions;
-    expect(contributions.themes).toHaveLength(12);
+    expect(contributions.themes).toHaveLength(13);
     expect(contributions.settingsSections?.[0]?.id).toBe("custom-themes");
   });
 });
